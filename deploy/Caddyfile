@@ -1,0 +1,8 @@
+# One domain for the site, the API and the live WebSocket. HTTPS is automatic when SITE_ADDRESS is a domain.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+	@api path /api/* /ws
+	reverse_proxy @api server:4000
+	reverse_proxy web:3000
+	header -Server
+}

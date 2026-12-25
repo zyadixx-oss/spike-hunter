@@ -1,0 +1,37 @@
+{
+  "name": "@spike/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/index.ts",
+    "build": "node build.mjs",
+    "start": "node dist/index.js",
+    "migrate": "tsx src/cli/migrate.ts",
+    "check:deriv": "tsx src/cli/check-deriv.ts",
+    "study": "tsx src/cli/study.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/rate-limit": "^11.3.1",
+    "@spike/core": "*",
+    "fastify": "^5.12.10",
+    "https-proxy-agent": "^9.1.0",
+    "pg": "^8.23.1",
+    "undici": "^8.14.1",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7",
+    "pino": "^10.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

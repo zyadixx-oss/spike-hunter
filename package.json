@@ -1,0 +1,23 @@
+{
+  "name": "spike-hunter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SPIKE HUNTER - live analysis of Deriv Boom & Crash indices (paper trading only)",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c green,cyan \"npm run dev -w @spike/server\" \"npm run dev -w @spike/web\"",
+    "build": "npm run build -w @spike/server && npm run build -w @spike/web",
+    "start": "concurrently -k -n server,web -c green,cyan \"npm run start -w @spike/server\" \"npm run start -w @spike/web\"",
+    "migrate": "npm run migrate -w @spike/server",
+    "typecheck": "npm run typecheck -ws --if-present",
+    "test": "npm run test -ws --if-present",
+    "check:deriv": "npm run check:deriv -w @spike/server",
+    "study": "npm run study -w @spike/server"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2"
+  }
+}
