@@ -105,7 +105,7 @@ function Strategy() {
   };
   return (
     <Card title={t('set.strategy')} icon={<SlidersHorizontal size={17} />} action={<span className="text-xs text-ink3">{t('set.version')}: <span className="num">{data.activeHash.slice(0, 8)}</span></span>}>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {STRATEGY_MODES.map((x) => {
           const on = data.activeMode === x;
           return (

@@ -65,6 +65,7 @@ export function signalMessage(s: SignalDto): string {
     '',
     `الدخول: <code>${f(p.entry)}</code>`,
     `SL: <code>${f(p.sl)}</code>`,
+    ...(p.zone ? [`${s.side === 'BUY' ? 'منطقة الطلب' : 'منطقة العرض'} ${p.zone.tf}: <code>${f(p.zone.low)} – ${f(p.zone.high)}</code>`] : []),
     ...p.tp.map((t, i) => `TP${i + 1}: <code>${f(t)}</code>  (1:${p.rr[i]})`),
     '',
     '<b>الأسباب</b>',

@@ -58,7 +58,7 @@ describe('trade lifecycle', () => {
 describe('strategy config', () => {
   it('presets are valid and hash to distinct stable values', () => {
     for (const p of Object.values(PRESETS)) expect(strategySchema.safeParse(p).success).toBe(true);
-    expect(new Set(Object.values(PRESETS).map(strategyHash)).size).toBe(3);
+    expect(new Set(Object.values(PRESETS).map(strategyHash)).size).toBe(Object.keys(PRESETS).length);
     const reordered = Object.fromEntries(Object.entries(PRESETS.balanced).reverse()) as typeof PRESETS.balanced;
     expect(strategyHash(reordered)).toBe(strategyHash(PRESETS.balanced));
   });

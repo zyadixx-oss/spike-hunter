@@ -58,6 +58,22 @@ describe('engine on real ticks', () => {
     expect(run(build(), tampered).filter((s) => s.plan.issuedAt <= cut)).toEqual(partial);
   });
 
+  it('zone hunting: every signal is inside its zone, with the stop behind it', () => {
+    const s = clonePreset('hunter');
+    s.scoring = { ...s.scoring, minScore: 20, watchScore: 10, levels: { ...s.scoring.levels, medium: 20 } };
+    s.filters = { ...s.filters, cooldownMinutes: 0, minTicksAfterSpike: 0 };
+    s.indicators.ema4 = 60;
+    const hits = run(build(s), live);
+    expect(hits.length).toBeGreaterThan(0);
+    for (const { plan: p } of hits) {
+      expect(p.zone).toBeDefined();
+      expect(p.entry).toBeGreaterThanOrEqual(p.zone!.low);
+      expect(p.entry).toBeLessThanOrEqual(p.zone!.high);
+      expect(p.sl).toBeLessThan(p.zone!.low);
+      expect(['M15', 'M30', 'H1']).toContain(p.zone!.tf);
+    }
+  });
+
   it('respects the cooldown and never repeats a candle', () => {
     for (let i = 1; i < signals.length; i++)
       expect(signals[i]!.plan.issuedAt - signals[i - 1]!.plan.issuedAt).toBeGreaterThanOrEqual(5 * 60);

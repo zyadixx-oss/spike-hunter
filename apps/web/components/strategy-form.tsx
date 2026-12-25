@@ -25,7 +25,7 @@ const THR: [keyof StrategyConfig['thresholds'], L, number, L?][] = [
   ['adxStrong', ['ADX: بداية الاتجاه القوي', 'ADX strong trend'], 1],
   ['zoneAtr', ['القرب من المنطقة (ATR)', 'Distance to a zone (ATR)'], 0.1],
 ];
-const FIL: [Exclude<keyof StrategyConfig['filters'], 'blockCounterTrend'>, L, number, L?][] = [
+const FIL: [Exclude<keyof StrategyConfig['filters'], 'blockCounterTrend' | 'requireZone'>, L, number, L?][] = [
   ['counterTrendLimit', ['أقل اتجاه مقبول (−1 إلى 1)', 'Lowest trend accepted (−1 to 1)'], 0.05, ['القيم السالبة تسمح باتجاه معاكس خفيف.', 'Negative values allow a mild opposing trend.']],
   ['minRR', ['أقل عائد مقابل المخاطرة', 'Minimum reward-to-risk'], 0.1],
   ['maxSpreadPctOfRisk', ['أقصى سبريد (% من المخاطرة)', 'Maximum spread (% of risk)'], 0.5],
@@ -146,6 +146,7 @@ export function StrategyForm({ value: s, onChange, errors, disabled = false }: {
       {group('filters', t('set.g.filters'), (
         <>
           <Toggle checked={s.filters.blockCounterTrend} disabled={disabled} onChange={(v) => patch('filters', { blockCounterTrend: v })} label={tr(['منع الدخول عكس اتجاه الفريمات الكبيرة', 'Block entries against the higher-timeframe trend'])} />
+          <Toggle checked={s.filters.requireZone} disabled={disabled} onChange={(v) => patch('filters', { requireZone: v })} label={tr(['الدخول من منطقة طلب أو عرض فقط', 'Enter only from a demand or supply zone'])} hint={tr(['يجب أن يكون السعر داخل منطقة لم تُكسر على فريم أكبر من فريم الدخول.', 'Price must be inside an unbroken zone on a timeframe above the entry timeframe.'])} />
           <div className={cx(grid, 'mt-3')}>{FIL.map(([k, l, step, hint]) => num(`filters.${k}`, tr(l), s.filters[k], (v) => patch('filters', { [k]: v }), step, hint && tr(hint)))}</div>
         </>
       ))}
@@ -159,6 +160,7 @@ export function StrategyForm({ value: s, onChange, errors, disabled = false }: {
           <div className="mt-4 space-y-1">
             <Toggle checked={s.exits.steadyAtr} disabled={disabled} onChange={(v) => patch('exits', { steadyAtr: v })} label={tr(['عدم تضييق الوقف في فترات الهدوء', 'Do not tighten stops in quiet stretches'])} hint={tr(['يُحسب الوقف من ATR الحالي أو متوسط 200 شمعة، أيهما أكبر. الهدوء لا يقلل خطر الحركة التالية.', 'Uses the current ATR or its 200-candle average, whichever is larger. A quiet stretch does not make the next move smaller.'])} />
             <Toggle checked={s.exits.breakevenAfterTp1} disabled={disabled} onChange={(v) => patch('exits', { breakevenAfterTp1: v })} label={tr(['نقل الوقف إلى الدخول بعد الهدف الأول', 'Move the stop to entry after target 1'])} />
+            <Toggle checked={s.exits.slBehindZone} disabled={disabled} onChange={(v) => patch('exits', { slBehindZone: v })} label={tr(['وضع الوقف خلف المنطقة', 'Place the stop behind the zone'])} />
             <Toggle checked={s.exits.snapToLevels} disabled={disabled} onChange={(v) => patch('exits', { snapToLevels: v })} label={tr(['وضع الهدف قبل أقرب دعم أو مقاومة', 'Place targets just before nearby support or resistance'])} />
             <Toggle checked={s.exits.exitOnOppositeStructure} disabled={disabled} onChange={(v) => patch('exits', { exitOnOppositeStructure: v })} label={tr(['إلغاء الصفقة عند كسر هيكلي معاكس', 'Close on an opposite structure break'])} />
           </div>

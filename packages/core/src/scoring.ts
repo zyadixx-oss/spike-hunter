@@ -31,7 +31,8 @@ export type GateKey =
   | 'market_closed'
   | 'not_monitored'
   | 'storage_down'
-  | 'invalid_plan';
+  | 'invalid_plan'
+  | 'no_zone';
 
 export interface Gate {
   key: GateKey;

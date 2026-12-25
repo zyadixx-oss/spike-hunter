@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, ChartCandlestick, ChevronDown, CircleAlert, CircleCheck, Copy, Info } from 'lucide-react';
+import { Check, ChartCandlestick, ChevronDown, CircleAlert, CircleCheck, Copy, Info, Layers } from 'lucide-react';
 import { cancelConditions, LEVEL_TEXT, reasonText, type Lang, type SignalDto } from '@spike/core';
 import { fmtDateTime, fmtDur, fmtPrice, fmtR, fmtTime } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
@@ -46,9 +46,14 @@ async function toClipboard(text: string): Promise<boolean> {
 function Track({ s, price }: { s: SignalDto; price: number | null }) {
   const { sl, tp, dir, entry } = s.plan;
   const span = dir * (tp[2] - sl);
-  const pos = (x: number) => Math.max(0, Math.min(100, ((dir * (x - sl)) / span) * 100));
+  // With far targets the stop and the entry would sit on top of each other, so that stretch keeps a minimum width.
+  const risk = (dir * (entry - sl)) / span;
+  const e = Math.max(risk, 0.12) * 100;
+  const pos = (x: number) => {
+    const at = (dir * (x - sl)) / span;
+    return Math.max(0, Math.min(100, at <= risk ? (at / risk) * e : e + ((at - risk) / (1 - risk)) * (100 - e)));
+  };
   const cur = price === null ? null : pos(price);
-  const e = pos(entry);
   return (
     <div className="num w-full pt-1 pb-6">
       <div className="relative h-2 rounded-full bg-line2/70">
@@ -133,6 +138,16 @@ export function SignalCard({ signal: s, detailed = false }: { signal: SignalDto;
         ))}
       </div>
 
+      {p.zone && (
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-ink2">
+          <Layers size={14} className={s.side === 'BUY' ? 'text-up' : 'text-down'} aria-hidden />
+          <span className="font-semibold">{t(s.side === 'BUY' ? 'sig.zone.demand' : 'sig.zone.supply')}</span>
+          <span className="num">{p.zone.tf}</span>
+          <span className="num font-semibold text-ink" dir="ltr">{fmtPrice(p.zone.low, d)} – {fmtPrice(p.zone.high, d)}</span>
+          <span className="text-ink3">· {p.zone.tests <= 1 ? t('sig.zone.fresh') : t('sig.zone.tests', { n: p.zone.tests })}</span>
+        </p>
+      )}
+
       <div className="mt-4">
         <Track s={s} price={price} />
       </div>
@@ -205,7 +220,7 @@ export function SignalCard({ signal: s, detailed = false }: { signal: SignalDto;
           <div>
             <h4 className="mb-2 font-bold">{t('sig.cancel')}</h4>
             <ul className="list-disc space-y-1.5 ps-5 text-ink2 marker:text-ink3">
-              {cancelConditions(p, s.exitOnStructure, lang, d, (e) => fmtTime(e, lang)).map((c) => (
+              {cancelConditions(p, s.exitOnStructure, lang, d, (e) => (e - s.issuedAt > 12 * 3600 ? fmtDateTime(e, lang) : fmtTime(e, lang))).map((c) => (
                 <li key={c.key}>{c.text}</li>
               ))}
             </ul>

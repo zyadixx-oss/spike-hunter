@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { z } from 'zod';
-import { clonePreset, PRESETS, STRATEGY_MODES, strategyHash, strategySchema, type AlertSettings, type SettingsDto, type StrategyConfig, type StrategyMode } from '@spike/core';
+import { PRESETS, STRATEGY_MODES, strategyHash, strategySchema, type AlertSettings, type SettingsDto, type StrategyConfig, type StrategyMode } from '@spike/core';
 import { config } from './config.ts';
 import { getSetting, putSetting, saveStrategyVersion } from './db/repo.ts';
 import { log } from './log.ts';
@@ -26,7 +26,7 @@ const DEFAULT_ALERTS: AlertSettings = {
 /** Single-tenant settings: one active strategy drives the 24/7 engine. */
 export class SettingsStore extends EventEmitter<{ strategy: [StrategyConfig]; alerts: [AlertSettings] }> {
   activeMode: StrategyMode = 'balanced';
-  strategies: Record<StrategyMode, StrategyConfig> = { conservative: clonePreset('conservative'), balanced: clonePreset('balanced'), aggressive: clonePreset('aggressive') };
+  strategies: Record<StrategyMode, StrategyConfig> = structuredClone(PRESETS);
   alerts: AlertSettings = structuredClone(DEFAULT_ALERTS);
 
   get active(): StrategyConfig {

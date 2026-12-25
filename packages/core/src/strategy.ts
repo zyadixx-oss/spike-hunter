@@ -6,7 +6,7 @@ const weight = z.number().min(0).max(100);
 
 export const strategySchema = z
   .object({
-    mode: z.enum(['conservative', 'balanced', 'aggressive']),
+    mode: z.enum(['conservative', 'balanced', 'aggressive', 'hunter']),
     entryTimeframes: z.array(z.enum(['M1', 'M5', 'M15'])).min(1).max(3),
     indicators: z.object({
       rsiFast: period(2, 50),
@@ -69,6 +69,8 @@ export const strategySchema = z
       minTicksAfterSpike: z.number().int().min(0).max(2000),
       cooldownMinutes: z.number().min(0).max(1440),
       duplicateAtr: z.number().min(0).max(5),
+      /** Enter only while price is inside an unbroken demand (BUY) or supply (SELL) zone of a higher timeframe. */
+      requireZone: z.boolean().default(false),
     }),
     exits: z.object({
       slAtr: z.number().min(0.3).max(20),
@@ -77,6 +79,8 @@ export const strategySchema = z
       /** Size stops from the larger of the current ATR and its long-run average, so quiet stretches do not produce tight stops. */
       steadyAtr: z.boolean(),
       structureBufferAtr: z.number().min(0).max(3),
+      /** Put the stop behind the zone the entry is based on instead of behind the nearest swing. */
+      slBehindZone: z.boolean().default(false),
       tpR: z.tuple([z.number().min(0.1).max(50), z.number().min(0.1).max(50), z.number().min(0.1).max(50)]),
       partials: z.tuple([z.number().min(0).max(100), z.number().min(0).max(100), z.number().min(0).max(100)]),
       snapToLevels: z.boolean(),
@@ -114,7 +118,7 @@ export const strategySchema = z
 export type StrategyConfig = z.infer<typeof strategySchema>;
 export type StrategyMode = StrategyConfig['mode'];
 export type WeightKey = keyof StrategyConfig['weights'];
-export const STRATEGY_MODES: readonly StrategyMode[] = ['conservative', 'balanced', 'aggressive'];
+export const STRATEGY_MODES: readonly StrategyMode[] = ['conservative', 'balanced', 'aggressive', 'hunter'];
 export { tf as timeframeSchema };
 
 const balanced: StrategyConfig = {
@@ -165,6 +169,7 @@ const balanced: StrategyConfig = {
     minTicksAfterSpike: 10,
     cooldownMinutes: 15,
     duplicateAtr: 0.5,
+    requireZone: false,
   },
   exits: {
     // A single spike is many times larger than one M1 ATR, so tight targets get jumped and the excess
@@ -174,6 +179,7 @@ const balanced: StrategyConfig = {
     slAtrMax: 5,
     steadyAtr: true,
     structureBufferAtr: 0.25,
+    slBehindZone: false,
     tpR: [1.5, 3, 6],
     partials: [40, 30, 30],
     snapToLevels: true,
@@ -203,6 +209,16 @@ export const PRESETS: Record<StrategyMode, StrategyConfig> = {
     scoring: { ...balanced.scoring, minScore: 70, watchScore: 55 },
     filters: { ...balanced.filters, blockCounterTrend: false, counterTrendLimit: -1, minRR: 1, maxSpreadPctOfRisk: 25, cooldownMinutes: 5 },
     exits: { ...balanced.exits, slAtr: 2, slAtrMin: 1.5, slAtrMax: 3.5, tpR: [1, 2, 4] },
+  },
+  // Waits for price to come back into a higher-timeframe zone, risks what lies behind it and aims far.
+  hunter: {
+    ...balanced,
+    mode: 'hunter',
+    entryTimeframes: ['M5', 'M15'],
+    weights: { ...balanced.weights, zones: 24, structure: 16, trend: 12, rsi: 12 },
+    scoring: { ...balanced.scoring, minScore: 70, watchScore: 55 },
+    filters: { ...balanced.filters, blockCounterTrend: false, counterTrendLimit: -1, minRR: 5, cooldownMinutes: 30, requireZone: true },
+    exits: { ...balanced.exits, slBehindZone: true, slAtr: 3, slAtrMin: 2, slAtrMax: 6, tpR: [3, 8, 20], partials: [30, 30, 40], snapToLevels: false, maxHoldBars: 288 },
   },
 };
 

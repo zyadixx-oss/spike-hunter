@@ -47,9 +47,12 @@ export const DICT = {
   'mode.conservative': ['متحفظ', 'Conservative'],
   'mode.balanced': ['متوازن', 'Balanced'],
   'mode.aggressive': ['هجومي', 'Aggressive'],
+  'mode.hunter': ['صيد المناطق', 'Zone hunter'],
   'mode.conservative.d': ['شروط دخول أكثر صرامة وفرص أقل. يُلغي الصفقة عند كسر هيكلي معاكس.', 'Stricter entries and fewer signals. Closes on an opposite structure break.'],
   'mode.balanced.d': ['توازن بين عدد الفرص وصرامة الشروط.', 'A balance between number of signals and strictness.'],
   'mode.aggressive.d': ['شروط أقل صرامة وصفقات أكثر، ومنها ما يعاكس الاتجاه. المخاطر أعلى والخسائر المتتالية أكثر احتمالاً.', 'Looser entries and more trades, including counter-trend ones. Higher risk; losing streaks are more likely.'],
+
+  'mode.hunter.d': ['ينتظر عودة السعر إلى منطقة طلب أو عرض على فريم أكبر، ويضع الوقف خلفها، ويستهدف 3 و8 و20 ضعف المخاطرة. معظم الصفقات تخسر، والنتيجة تعتمد على عدد قليل من الصفقات الكبيرة.', 'Waits for price to return to a higher-timeframe demand or supply zone, puts the stop behind it and targets 3, 8 and 20 times the risk. Most trades lose; the result depends on a few large winners.'],
 
   // risk
   'risk.title': ['تحذير من المخاطر', 'Risk warning'],
@@ -160,6 +163,11 @@ export const DICT = {
   'sig.details': ['التفاصيل', 'Details'],
   'sig.paper': ['تداول ورقي', 'Paper trade'],
   'sig.basis.structure': ['وقف خلف آخر قاع/قمة هيكلية', 'Stop behind the latest structural swing'],
+  'sig.basis.zone': ['وقف خلف المنطقة التي بُني عليها الدخول', 'Stop behind the zone this entry is based on'],
+  'sig.zone.demand': ['منطقة الطلب', 'Demand zone'],
+  'sig.zone.supply': ['منطقة العرض', 'Supply zone'],
+  'sig.zone.fresh': ['أول عودة للسعر إليها', 'first return of price'],
+  'sig.zone.tests': ['عاد إليها السعر {n} مرات', 'price returned {n} times'],
   'sig.basis.atr': ['وقف محسوب من ATR', 'Stop derived from ATR'],
   'sig.basis.structure_clamped': ['أقرب قاع/قمة قريب جداً، فاستُخدم ATR', 'Nearest swing was too close, so ATR was used'],
   'sig.snapped': ['عُدّل ليسبق مستوى معاكساً', 'Moved in front of an opposing level'],

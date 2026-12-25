@@ -1,7 +1,7 @@
 import type { TfFeatures } from './features.ts';
 import type { EntryTimeframe, Gate } from './scoring.ts';
 import type { StrategyConfig } from './strategy.ts';
-import { TF_SECONDS, type Dir } from './types.ts';
+import { TF_SECONDS, type Dir, type Timeframe } from './types.ts';
 
 export interface TradePlan {
   dir: Dir;
@@ -16,7 +16,9 @@ export interface TradePlan {
   risk: number;
   spread: number;
   atr: number;
-  slBasis: 'structure' | 'atr' | 'structure_clamped';
+  slBasis: 'structure' | 'atr' | 'structure_clamped' | 'zone';
+  /** The higher-timeframe zone this entry is based on, when the strategy asks for one. */
+  zone?: PlanZone;
   /** Whether each target was moved to sit just before a support/resistance level. */
   tpSnapped: [boolean, boolean, boolean];
   issuedAt: number;
@@ -27,6 +29,14 @@ export interface TradePlan {
   chaseLimit: number;
 }
 
+export interface PlanZone {
+  tf: Timeframe;
+  low: number;
+  high: number;
+  /** Times price had come back into the zone before this entry. */
+  tests: number;
+}
+
 export interface PlanInput {
   dir: Dir;
   entryTf: EntryTimeframe;
@@ -35,11 +45,32 @@ export interface PlanInput {
   now: number;
   entryF: TfFeatures;
   setupF: TfFeatures;
+  /** Setup and trend timeframes, searched for the zone price is in. */
+  higher?: readonly TfFeatures[];
 }
 
 export interface PlanResult {
   plan: TradePlan | null;
   gates: Gate[];
+}
+
+/**
+ * The unbroken higher-timeframe zone on the trade's side that contains `price` and whose far edge is
+ * within `maxDist`. The one with the closest far edge wins: it gives the smallest risk behind a zone.
+ */
+export function zoneAt(higher: readonly TfFeatures[], dir: Dir, price: number, maxDist: number): PlanZone | null {
+  let best: PlanZone | null = null;
+  let bestDist = Infinity;
+  for (const f of higher)
+    for (const z of f.zones) {
+      if (z.type !== (dir === 1 ? 'demand' : 'supply') || price < z.low || price > z.high) continue;
+      const dist = dir === 1 ? price - z.low : z.high - price;
+      if (dist <= maxDist && dist < bestDist) {
+        bestDist = dist;
+        best = { tf: f.tf, low: z.low, high: z.high, tests: z.tests };
+      }
+    }
+  return best;
 }
 
 /** Builds SL and targets from ATR, swing structure and support/resistance. */
@@ -62,9 +93,16 @@ export function buildPlan(x: PlanInput, s: StrategyConfig): PlanResult {
   const min = ex.slAtrMin * atr;
   const max = ex.slAtrMax * atr;
   const structural = swings.find((d) => d >= min && d <= max);
+  const wantsZone = s.filters.requireZone || ex.slBehindZone;
+  const buffer = ex.structureBufferAtr * atr;
+  const zone = wantsZone ? zoneAt(x.higher ?? [setupF], dir, entry, max - buffer) : null;
+  if (s.filters.requireZone && !zone) gates.push({ key: 'no_zone', params: {} });
   let risk: number;
   let slBasis: TradePlan['slBasis'];
-  if (structural !== undefined) {
+  if (ex.slBehindZone && zone) {
+    risk = Math.max(min, (dir === 1 ? entry - zone.low : zone.high - entry) + buffer);
+    slBasis = 'zone';
+  } else if (structural !== undefined) {
     risk = structural;
     slBasis = 'structure';
   } else if (swings.length && swings[0]! < min) {
@@ -120,6 +158,7 @@ export function buildPlan(x: PlanInput, s: StrategyConfig): PlanResult {
       spread,
       atr,
       slBasis,
+      ...(zone && { zone }),
       tpSnapped: snapped,
       issuedAt: x.now,
       validUntil: x.now + ex.validityBars * bar,

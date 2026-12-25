@@ -66,6 +66,7 @@ export const GATE_TEXT: Record<Gate['key'], Entry> = {
   market_closed: { ar: 'السوق مغلق أو موقوف', en: 'Market closed or suspended' },
   not_monitored: { ar: 'المؤشر غير مُفعّل للمراقبة في الإعدادات', en: 'Market not enabled for monitoring in settings' },
   storage_down: { ar: 'قاعدة البيانات غير متاحة، لا يمكن حفظ التوصيات', en: 'Database unavailable, signals cannot be stored' },
+  no_zone: { ar: 'السعر ليس داخل منطقة طلب أو عرض على فريم أكبر', en: 'Price is not inside a higher-timeframe demand or supply zone' },
   invalid_plan: { ar: 'تعذر حساب مستويات الصفقة', en: 'Trade levels could not be computed' },
 };
 

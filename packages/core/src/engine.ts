@@ -229,7 +229,8 @@ export class SymbolEngine {
     const sc = scoreSetup({ dir: this.dir, entryTf, features: feats, ticks: tickF }, s);
     if (!sc) return null;
     const q = this.quote(t);
-    const { plan, gates } = buildPlan({ dir: this.dir, entryTf, bid: q.bid, ask: q.ask, now: t.epoch, entryF: E, setupF: S }, s);
+    const higher = [TF_STACK[entryTf].setup, ...TF_STACK[entryTf].trend].map((x) => feats[x]).filter((x): x is TfFeatures => !!x);
+    const { plan, gates } = buildPlan({ dir: this.dir, entryTf, bid: q.bid, ask: q.ask, now: t.epoch, entryF: E, setupF: S, higher }, s);
     gates.push(...this.external);
     if (t.epoch < this.suspectUntil) gates.push({ key: 'data_stale', params: {} });
     const need = Math.min(s.indicators.ema4 + 20, FEATURE_WINDOW);
